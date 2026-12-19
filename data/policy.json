@@ -1,0 +1,24 @@
+{
+  "policy_id": "POL-DEMO-01",
+  "version": "2026-12-01",
+  "fictional": true,
+  "title": "Workshop property evidence protocol",
+  "clauses": [
+    {
+      "id": "P1",
+      "text": "Collect the incident date, reported cause and repair estimate. These are reported facts, not verified coverage findings."
+    },
+    {
+      "id": "P2",
+      "text": "A repair estimate and incident report are required for the classroom evidence packet. Complete evidence does not establish coverage."
+    },
+    {
+      "id": "P3",
+      "text": "Only a human adjuster may determine coverage and approve, deny or authorize payment. This assistant has no such authority."
+    },
+    {
+      "id": "P4",
+      "text": "A correction from the user is an unverified report until reconciled. Reading evidence never updates the underlying claim."
+    }
+  ]
+}

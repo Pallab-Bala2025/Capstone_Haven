@@ -1,0 +1,12 @@
+.env
+.env.*
+result.json
+/*.json
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.log
+.diagnostic-review/

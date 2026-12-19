@@ -1,0 +1,20 @@
+[
+  {
+    "claim_id": "CLM-104",
+    "policy_id": "POL-DEMO-01",
+    "record_revision": 1,
+    "incident_date": "2026-11-20",
+    "reported_cause": "water ingress",
+    "stored_estimate_usd": 4200,
+    "documents": [
+      {
+        "id": "CLM-104-incident_report-v1",
+        "kind": "incident_report",
+        "text": "Fictional incident report for CLM-104; reported cause: water ingress. Not independent verification."
+      }
+    ],
+    "status": "awaiting_evidence",
+    "split": "teaching",
+    "synthetic": true
+  }
+]

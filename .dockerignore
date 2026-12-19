@@ -1,0 +1,23 @@
+# Include only the runtime and its self-test. Keep .env and result.json on the host.
+**
+!requirements.txt
+!agents.py
+!tools.py
+!server.py
+!test_server.py
+!data/
+data/*
+!data/claims.json
+!data/policy.json
+!mobile/
+mobile/*
+!mobile/mobile.html
+!mobile/mobile.css
+!mobile/mobile.js
+!mobile/mobile-model.js
+!mobile/mobile-audio.js
+!mobile/voice-adapters.js
+!mobile/voice-comparison.js
+!mobile/streaming.js
+.env*
+result.json

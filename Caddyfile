@@ -1,0 +1,4 @@
+{$HAVEN_ORIGIN} {
+    header -Server
+    reverse_proxy haven:8080
+}

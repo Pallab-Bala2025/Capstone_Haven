@@ -1,0 +1,41 @@
+services:
+  haven:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HAVEN_ORIGIN: ${HAVEN_ORIGIN:?Set HAVEN_ORIGIN in .env}
+      PORT: "8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/healthz', timeout=3).close()"]
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      haven:
+        condition: service_healthy
+    environment:
+      HAVEN_ORIGIN: ${HAVEN_ORIGIN:?Set HAVEN_ORIGIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

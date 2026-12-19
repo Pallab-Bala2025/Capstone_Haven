@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f3fd"><title>Haven · Your assistant</title><link rel="stylesheet" href="/mobile.css">
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 36 36"><path fill="#7564df" d="M2 19 16 5q2-2 4 0l14 14v10q0 3-3 3H5q-3 0-3-3Z"/><path fill="#4b39ba" d="M2 19 16 5q2-2 4 0l4 4L2 31Z"/><path fill="#fff" d="m18 10 2.6 7.4L28 20l-7.4 2.6L18 30l-2.6-7.4L8 20l7.4-2.6Z"/></symbol>
+<symbol id="call" viewBox="0 0 24 24"><path d="M5 3h3l2 5-2 2q1 4 6 6l2-2 5 2v3a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2Z"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></symbol>
+</defs></svg>
+<header class="top"><a href="/#learn" target="_blank" rel="noopener" id="home"><svg><use href="#mark"/></svg>Haven</a><div><span id="link-state" role="status">Connecting…</span><button id="present" title="Show the phone without developer controls" aria-pressed="false">App only</button></div></header>
+<main>
+<section id="studio">
+ <div class="kicker" id="stage-label">YOUR APP</div>
+ <h1 id="stage">Your assistant</h1>
+ <p id="task">Ask a question on the phone to see the live activity here.</p>
+ <div class="mode-bar" id="modes" hidden></div>
+ <article class="trace">
+  <header><h2>Live activity</h2><output id="elapsed">Ready</output></header>
+  <p id="trace-hint">When you send a message, recorded agent and tool events will appear here.</p>
+  <ol id="events" aria-live="polite"></ol>
+  <details id="metadata" hidden><summary>Session &amp; timing</summary><dl id="run-meta"></dl></details>
+ </article>
+ <details id="compare" hidden>
+  <summary>Compare voice timings</summary>
+  <table><thead><tr><th>Voice</th><th>First sound¹</th><th>Agent</th><th>Amount heard</th></tr></thead><tbody id="timings"></tbody></table>
+  <p>¹ Chained uses recording stop to playback. Realtime uses speech end to received audio. GPT-Live uses the latest transcript update to received audio. First sound may just be an acknowledgment.</p>
+  <p>Use the same question on each call. Tap “Heard amount” when you hear the answer. This is a manual observation.</p>
+ </details>
+ <label id="record-option" hidden><input type="checkbox" id="capture">Keep up to 40 seconds of this call for Day 2. Both sides stay in this browser until you choose to evaluate.</label>
+</section>
+<section id="device" aria-label="Haven mobile app">
+ <div id="phone">
+  <div class="status" aria-hidden="true"><time id="clock"></time><i></i><svg viewBox="0 0 66 14" fill="currentColor"><path d="M0 13V9h3v4zm5 0V7h3v6zm5 0V4h3v9zm5 0V1h3v12z"/><path d="M23 5q8-8 16 0l-2 2q-6-6-12 0Zm3 3q5-5 10 0l-2 2q-3-3-6 0Zm3 3q2-2 4 0l-2 2Z"/><rect x="44" y="2" width="19" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="46" y="4" width="15" height="6" rx="1"/><path d="M65 5h1v4h-1z"/></svg></div>
+  <header class="inside"><div><svg><use href="#mark"/></svg>Haven</div><span id="phone-mode" hidden><select id="mode" aria-label="Voice mode"></select></span><button id="new" aria-label="New chat" title="New chat"><svg class="icon"><use href="#plus"/></svg></button></header>
+  <div id="phone-views" role="group" aria-label="Haven conversations" hidden>
+   <button type="button" id="view-evaluation" aria-controls="eval-screen">Promptfoo run</button>
+   <button type="button" id="view-chat" aria-controls="scroller">My chat</button>
+  </div>
+  <section id="eval-screen" hidden aria-label="Promptfoo conversation">
+   <div class="eval-caption">
+    <span id="eval-label"></span>
+    <select id="eval-chooser" aria-label="Promptfoo test case" hidden></select>
+    <span id="eval-verdict"></span>
+   </div>
+   <div id="eval-messages" role="log" aria-label="Recorded messages" tabindex="0"></div>
+  </section>
+  <div id="scroller">
+   <section id="welcome">
+    <div class="landscape">
+     <h2 id="phone-task">How can I help?</h2><p id="phone-hint">Ask me about your claim.</p>
+     <svg viewBox="0 0 400 185" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+       <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#faf8ff"/><stop offset=".45" stop-color="#fde3db"/><stop offset=".73" stop-color="#ffcf9f"/><stop offset="1" stop-color="#abb0f4"/></linearGradient>
+       <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#e8c6d1"/><stop offset="1" stop-color="#a49ce3"/></linearGradient>
+       <linearGradient id="slope" x2="1" y2=".2"><stop stop-color="#433c90"/><stop offset="1" stop-color="#8372cd"/></linearGradient>
+       <path id="pine" d="m0 0-3 9h1l-3 6h2l-4 8h14l-4-8h2L2 9h1Z"/>
+      </defs>
+      <path fill="url(#sky)" d="M0 0h400v185H0z"/><circle cx="263" cy="77" r="41" fill="#fff7ce"/>
+      <g fill="#fff9e9" opacity=".86"><path d="M47 56q10-6 21-4 6-15 22-6 8-3 14 4 20 0 25 6Z"/><path d="M294 48q7-6 24-6 6-10 19-4 15-2 19 5l24 4Z"/></g>
+      <path fill="#e1a8bc" d="M0 117l84-22 49-28 29 16 14-6 49 27 64-33 19 5 51-23 41 18v83H0Z"/>
+      <path fill="#aea0db" d="M0 68l98 40 40-14 57 19 34-8 17 4 70-29 24 7 60-26v90H0Z"/>
+      <path fill="#8576c7" d="M0 62q46 11 84 36l60 11 53 22 32-11 27-1 77-27 67-5v72H0Z"/>
+      <path fill="url(#lake)" d="M0 130h400v55H0z"/>
+      <path d="m210 133 85 1-61 3 46 1-28 3 51 1-65 4 30 2-37 1-38-2 38-3-23-3 29-3Z" fill="#ffdfbe"/>
+      <path fill="url(#slope)" d="M0 85q40 5 85 30t84 23L67 150l75 10-142 13Z"/>
+      <g fill="#504894"><use href="#pine" x="19" y="73"/><use href="#pine" x="31" y="78"/><use href="#pine" x="54" y="89"/><use href="#pine" x="63" y="92"/></g>
+      <g fill="#373577"><path d="M400 83 355 110 314 132l-45 17 73 3-30 8-155 25h243Z"/><use href="#pine" x="350" y="98"/><use href="#pine" x="359" y="89"/><use href="#pine" x="373" y="81"/><use href="#pine" x="385" y="78"/><use href="#pine" x="328" y="105"/></g>
+      <path fill="#292659" d="M0 140q67 10 103 22t118 23H0Z"/><g fill="none" stroke="#755681" stroke-width="1.6" stroke-linecap="round"><path d="M161 41q5-1 8 3 4-6 10-6m1 16q4 0 6 3 3-5 7-5"/></g>
+     </svg>
+    </div>
+    <div class="prompts" id="prompts"></div>
+   </section>
+   <div id="messages" role="log" aria-label="Chat"></div>
+   <div id="thinking" role="status" aria-label="Waiting for Haven" hidden><i></i><i></i><i></i></div>
+  </div>
+  <div id="call-strip" hidden><svg class="icon"><use href="#wave"/></svg><span id="call-status" role="status"></span><button id="heard" hidden>Heard amount</button><button id="end" aria-label="End call">End</button></div>
+  <div id="notice" role="status" hidden></div>
+  <button id="connect" hidden>Connect a project</button>
+  <audio id="stream-audio" autoplay playsinline></audio><audio id="speech" playsinline></audio>
+  <div id="prompt-bar" hidden>
+   <span id="phone-source"></span>
+   <button type="button" id="restore-prompt">Use lesson prompt</button>
+   <button type="button" id="follow-up" hidden>Follow-up</button>
+  </div>
+  <form id="compose">
+   <textarea rows="1" aria-label="Message Haven" id="message" autocomplete="off" maxlength="3900" placeholder="Message Haven…" title="Enter to send · Shift+Enter for a new line"></textarea>
+   <button type="button" id="talk" aria-label="Start voice" hidden><svg class="icon"><use id="talk-icon" href="#mic"/></svg></button><button id="send" aria-label="Send message"><svg class="icon"><use href="#arrow"/></svg></button></form>
+  <div class="home-line"></div>
+ </div>
+</section>
+</main><script type="module" src="/mobile.js"></script></body></html>
