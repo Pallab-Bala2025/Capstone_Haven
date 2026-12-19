@@ -8,7 +8,6 @@ from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
 import json
-import logging
 import os
 from pathlib import Path
 import re
@@ -18,7 +17,7 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from openai import APIError, OpenAI
+from openai import OpenAI
 from starlette.concurrency import run_in_threadpool
 
 import agents
@@ -31,76 +30,6 @@ ASSETS = {"mobile.css", "mobile.js", "mobile-model.js", "mobile-audio.js",
 TOOL = "get_claim_evidence"
 MAX_TURNS_PER_MINUTE = 20
 MAX_IDLE = 30 * 60
-
-
-DIAGNOSTICS = logging.getLogger("haven.diagnostics")
-FAILURE_STAGES = {"session_creation", "streaming", "tool_execution", "response_validation"}
-ERROR_CODES = {
-    "invalid_api_key", "invalid_request_error", "model_not_found", "permission_denied",
-    "insufficient_permissions", "insufficient_quota", "rate_limit_exceeded", "server_error",
-    "internal_error", "service_unavailable", "context_length_exceeded", "invalid_argument",
-}
-
-
-def log_failure(exc, stage, request_id=None):
-    """Log structural metadata only: never exception text, source lines or locals."""
-    try:
-        private = [value for value in os.environ.values() if len(value) >= 4]
-        private.extend(os.getenv(name, "") for name in ("OPENAI_API_KEY", "HAVEN_PASSWORD"))
-
-        def safe(value):
-            return value if isinstance(value, str) and not any(
-                secret and secret in value for secret in private
-            ) else None
-
-        def identifier(value):
-            # Unknown formats are withheld rather than logging arbitrary upstream text.
-            return safe(value) if isinstance(value, str) and re.fullmatch(r"req_[0-9a-f]{32}", value) else None
-
-        chain, seen = [], set()
-        current = exc
-        while current is not None and id(current) not in seen and len(chain) < 8:
-            seen.add(id(current))
-            kind = type(current)
-            trusted = kind.__module__.split(".")[0] in {
-                "builtins", "openai", "httpx", "httpx2", "httpcore", "httpcore2",
-                "pydantic", "pydantic_core",
-            }
-            name = safe(kind.__name__) if trusted and re.fullmatch(r"[A-Za-z_]+", kind.__name__) else None
-            frames, tb = [], current.__traceback__
-            while tb is not None and len(frames) < 32:
-                module = tb.tb_frame.f_globals.get("__name__", "")
-                known = isinstance(module, str) and module.split(".")[0] in {
-                    "server", "agents", "tools", "openai", "httpx", "httpx2", "httpcore",
-                    "httpcore2", "pydantic", "pydantic_core", "socket", "ssl", "contextlib",
-                }
-                label = safe(module) if known and re.fullmatch(r"[A-Za-z0-9_.]+", module) else None
-                frames.append({"module": label or "external", "line": tb.tb_lineno})
-                tb = tb.tb_next
-            item = {"exception_class": name or "Exception", "traceback": frames,
-                    "upstream_http_status": None, "upstream_error_code": None, "request_id": None}
-            if isinstance(current, APIError):
-                status = getattr(current, "status_code", None)
-                item["upstream_http_status"] = status if type(status) is int and 100 <= status <= 599 else None
-                code = current.code
-                item["upstream_error_code"] = safe(code) if isinstance(code, str) and code in ERROR_CODES else None
-                item["request_id"] = identifier(getattr(current, "request_id", None))
-            chain.append(item)
-            current = current.__cause__ or (None if current.__suppress_context__ else current.__context__)
-        DIAGNOSTICS.error(json.dumps({
-            "event": "haven_chat_failure", "stage": stage if stage in FAILURE_STAGES else "unknown",
-            "request_id": identifier(request_id), "exceptions": chain,
-        }), exc_info=False, stack_info=False)
-    except Exception:
-        # Diagnostics must not replace the original failure or alter the HTTP response.
-        pass
-
-
-def capture_request_id(stream, diagnostics):
-    try:
-        diagnostics["request_id"] = stream.response.headers.get("x-request-id")
-    except Exception:
-        pass
 
 
 def settings():
@@ -139,29 +68,19 @@ def protected_agent():
     def lookup(arguments):
         if not isinstance(arguments, dict) or arguments.get("claim_id") != "CLM-104":
             return json.dumps({"error": "Access denied"})
-        try:
-            return handlers[TOOL](arguments)
-        except Exception as exc:
-            # The SDK may consume tool exceptions instead of raising them to chat().
-            log_failure(exc, "tool_execution")
-            raise
+        return handlers[TOOL](arguments)
 
     return agent, {TOOL: lookup}
 
 
-def answer(config, message, session_id, diagnostics=None):
-    diagnostics = diagnostics if diagnostics is not None else {}
-    diagnostics["stage"] = "streaming" if session_id else "session_creation"
+def answer(config, message, session_id):
     agent, handlers = config
     # Use the same Agents API integration as the workshop. Never retry ambiguous turns.
     with OpenAI(max_retries=0, timeout=60.0) as client:
         turn = agents.open_turn(client, message, session_id, agent=deepcopy(agent), handlers=handlers)
-        diagnostics["stage"] = "streaming"
         with turn.with_result_collection() as stream:
-            capture_request_id(stream, diagnostics)
             for _ in stream:
                 pass
-            diagnostics["stage"] = "response_validation"
             result = stream.get_final_result()
     if (not isinstance(result.session_id, str) or not result.session_id or
             not isinstance(result.output_text, str) or not result.output_text.strip()):
@@ -299,11 +218,9 @@ async def chat(request: Request):
         return error("Wait for the previous reply.", 409)
     current.busy = True
     state.turns.append(now)
-    diagnostics = {}
     try:
-        session, text = await run_in_threadpool(answer, state.config, message.strip(), current.session_id, diagnostics)
-    except Exception as exc:
-        log_failure(exc, diagnostics.get("stage", "unknown"), diagnostics.get("request_id"))
+        session, text = await run_in_threadpool(answer, state.config, message.strip(), current.session_id)
+    except Exception:
         # The upstream turn may still be active. Discard the handle instead of retrying it.
         del state.chats[cid]
         return error("Haven could not finish the request. Start a new chat.", 502)
